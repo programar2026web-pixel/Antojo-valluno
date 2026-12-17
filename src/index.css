@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #F9F5EE; color: #231610; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+.serif { font-family: "Cormorant Garamond", Georgia, serif; }

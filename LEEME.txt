@@ -1,0 +1,11 @@
+Antojo Valluno
+
+Requisito: Node.js 18 o superior (https://nodejs.org).
+
+1. Descomprima el .zip y abra una terminal DENTRO de la carpeta antojo-valluno
+   (la que contiene package.json).
+2. npm install
+3. npm run dev
+4. Abra la dirección que aparece (normalmente http://localhost:5173).
+
+Para publicar: npm run build, y suba la carpeta dist (por ejemplo a Netlify).
