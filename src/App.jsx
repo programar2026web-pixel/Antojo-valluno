@@ -9,15 +9,45 @@ import footerArt from "./assets/footer-art.jpg";
 const PRODUCTS = [
   { id: "marranita", name: "Marranitas y Marranitos", price: 5000, bulk: 4700, img: marranita, text: "Con chicharrón o con chorizo, usted elige.", variants: [{ id: "marranita", name: "Marranita clásica", info: "Con chicharrón. ¡Pequeña en tamaño, grande en sabor!" }, { id: "marranito", name: "Marranito clásico", info: "Con chorizo. ¡Pequeño en tamaño, grande en sabor!" }] },
   { id: "marranota", name: "Marranotas y Marranotes", price: 8000, bulk: 7700, img: marranita, zoom: true, text: "Las grandes de la casa, con chicharrón o con chorizo.", variants: [{ id: "marranota", name: "Marranota", info: "Con chicharrón. ¡La versión más grande y poderosa!" }, { id: "marranote", name: "Marranote", info: "Con chorizo. ¡La versión más grande y poderosa!" }] },
-  { id: "aborrajado", name: "Aborrajados", price: 5000, bulk: 4700, img: aborrajado, text: "Plátano maduro con queso, apanado y dorado." },
-  { id: "papa", name: "Papa aborrajada", price: 1800, bulk: 1500, img: papa, text: "Papa suave en una cubierta crocante." },
+  { id: "aborrajado", name: "Aborrajados", detail: "plátano maduro con queso", price: 5000, bulk: 4700, img: aborrajado, text: "Plátano maduro con queso, apanado y dorado." },
+  { id: "papa", name: "Papa aborrajada", detail: "cubierta especial", price: 1800, bulk: 1500, img: papa, text: "Papa suave en una cubierta crocante." },
 ];
 const SAUCES = ["La Vallunita", "Tártara", "BBQ", "Tomate", "Rosada", "Ají", "Hogao"];
 
 const variantsOf = (p) => p.variants || [{ id: p.id, name: p.name }];
-const money = (n) => "$" + n.toLocaleString("es-CO");
+const VALID_IDS = new Set(PRODUCTS.flatMap((p) => variantsOf(p).map((v) => v.id)));
+const VALID_SAUCES = new Set(SAUCES);
+const MAX_QTY = 999;
+const LIMITS = { name: 80, address: 160, notes: 240 };
+
+const money = (n) => "$" + Math.trunc(Number.isFinite(n) ? n : 0).toLocaleString("es-CO");
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return iso(d); };
+const maxDate = () => { const d = new Date(); d.setDate(d.getDate() + 90); return iso(d); };
+// eslint-disable-next-line no-control-regex
+const stripControl = (s) => String(s ?? "").replace(/[\u0000-\u001F\u007F]/g, "");
+const cleanText = (s, max) => stripControl(s).replace(/\s+/g, " ").trim().slice(0, max);
+const isValidFutureDate = (s) => {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return false;
+  return s >= tomorrow() && s <= maxDate();
+};
+const isValidTime = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const formatTime = (t) => {
+  if (!isValidTime(t)) return "";
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "p. m." : "a. m."}`;
+};
+const WA_ITEM = {
+  marranita: { label: "Marranita (rellena de chicharrón)" },
+  marranito: { label: "Marranito (relleno de chorizo)" },
+  marranota: { label: "Marranota (rellena de chicharrón)" },
+  marranote: { label: "Marranote (relleno de chorizo)" },
+  aborrajado: { label: "Aborrajados (plátano relleno de queso)" },
+  papa: { label: "Papa aborrajada", unitTag: "(con cubierta especial)" },
+};
 const WA = "https://wa.me/573026761510";
 const STORAGE_KEY = "antojo-valluno:order";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C68635]";
@@ -27,15 +57,25 @@ function loadOrder() {
   try {
     const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (!data || typeof data !== "object") return null;
+    const rawQty = data.qty && typeof data.qty === "object" ? data.qty : {};
+    const qty = {};
+    for (const id of VALID_IDS) {
+      const val = Math.min(MAX_QTY, Math.max(0, Math.trunc(Number(rawQty[id]) || 0)));
+      if (val > 0) qty[id] = val;
+    }
+    const sauces = Array.isArray(data.sauces)
+      ? [...new Set(data.sauces.filter((s) => VALID_SAUCES.has(s)))]
+      : ["La Vallunita"];
     const f = data.form && typeof data.form === "object" ? data.form : {};
     return {
-      qty: data.qty && typeof data.qty === "object" ? data.qty : {},
-      sauces: Array.isArray(data.sauces) ? data.sauces : ["La Vallunita"],
+      qty,
+      sauces,
       form: {
-        name: typeof f.name === "string" ? f.name : "",
-        date: typeof f.date === "string" && f.date >= tomorrow() ? f.date : "",
-        address: typeof f.address === "string" ? f.address : "",
-        notes: typeof f.notes === "string" ? f.notes : "",
+        name: typeof f.name === "string" ? stripControl(f.name).slice(0, LIMITS.name) : "",
+        date: isValidFutureDate(f.date) ? f.date : "",
+        time: isValidTime(f.time) ? f.time : "",
+        address: typeof f.address === "string" ? stripControl(f.address).slice(0, LIMITS.address) : "",
+        notes: typeof f.notes === "string" ? stripControl(f.notes).slice(0, LIMITS.notes) : "",
       },
     };
   } catch {
@@ -122,7 +162,7 @@ function CopyKey({ bank, value }) {
 export default function App() {
   const [qty, setQty] = useState(() => loadOrder()?.qty ?? {});
   const [sauces, setSauces] = useState(() => loadOrder()?.sauces ?? ["La Vallunita"]);
-  const [form, setForm] = useState(() => loadOrder()?.form ?? { name: "", date: "", address: "", notes: "" });
+  const [form, setForm] = useState(() => loadOrder()?.form ?? { name: "", date: "", time: "", address: "", notes: "" });
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
   const closeBtnRef = useRef(null);
@@ -149,43 +189,82 @@ export default function App() {
     };
   }, [open]);
 
-  const change = (id, d) => setQty((q) => ({ ...q, [id]: Math.min(999, Math.max(0, (q[id] || 0) + d)) }));
-  const toggle = (s) => setSauces((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]));
+  const change = (id, d) => {
+    if (!VALID_IDS.has(id) || !Number.isFinite(d)) return;
+    setQty((q) => ({ ...q, [id]: Math.min(MAX_QTY, Math.max(0, Math.trunc((q[id] || 0) + d))) }));
+  };
+  const toggle = (s) => {
+    if (!VALID_SAUCES.has(s)) return;
+    setSauces((l) => (l.includes(s) ? l.filter((x) => x !== s) : [...l, s]));
+  };
   // La docena se cuenta de forma independiente por cada producto o variedad
   const lines = PRODUCTS.flatMap((p) =>
-    variantsOf(p).filter((v) => qty[v.id] > 0).map((v) => {
-      const n = qty[v.id];
+    variantsOf(p).filter((v) => Math.trunc(Number(qty[v.id]) || 0) > 0).map((v) => {
+      const n = Math.min(MAX_QTY, Math.max(0, Math.trunc(Number(qty[v.id]) || 0)));
       const dozen = n >= 12;
       const unit = dozen ? p.bulk : p.price;
-      return { id: v.id, name: v.info ? `${v.name} (${v.info.split(".")[0].toLowerCase()})` : v.name, n, dozen, unit, total: n * unit, saved: n * (p.price - unit) };
+      const detail = v.info ? v.info.split(".")[0].toLowerCase() : p.detail;
+      return { id: v.id, name: detail ? `${v.name} (${detail})` : v.name, n, dozen, unit, total: n * unit, saved: n * (p.price - unit) };
     })
   );
   const sum = (k) => lines.reduce((a, l) => a + l[k], 0);
   const units = sum("n"), total = sum("total"), saved = sum("saved");
 
+  const cleanName = cleanText(form.name, LIMITS.name);
+  const cleanAddress = cleanText(form.address, LIMITS.address);
+  const cleanNotes = cleanText(form.notes, LIMITS.notes);
+
   const missing = [
     !units && "productos",
-    !form.name.trim() && "su nombre",
-    !(form.date >= tomorrow()) && "una fecha desde mañana",
-    !form.address.trim() && "barrio y dirección",
+    cleanName.length < 2 && "su nombre",
+    !isValidFutureDate(form.date) && "una fecha desde mañana",
+    !isValidTime(form.time) && "hora de entrega",
+    cleanAddress.length < 5 && "barrio y dirección",
   ].filter(Boolean);
 
+  const sauceText = sauces.length
+    ? `${sauces.map((s) => (s === "La Vallunita" ? "La Vallunita de la casa" : s)).join(", ")}.`
+    : "Sin definir";
+
   const message = [
-    "*Pedido Antojo Valluno*", "",
-    ...lines.map((l) => `• ${l.n} x ${l.name}: ${money(l.unit)} c/u (${l.dozen ? "precio docena" : "precio normal"}) = ${money(l.total)}`),
-    "", `Unidades: ${units}`, `Total productos: ${money(total)}`, saved > 0 && `Ahorro: ${money(saved)}`,
-    "(Domicilio aparte, según la zona)", "",
-    `Salsas: ${sauces.join(", ") || "Sin salsas"}`,
+    "Mi Pedido de Antojo Valluno (Con un día anticipado)",
+    "",
+    ...lines.flatMap((l) => {
+      const wa = WA_ITEM[l.id] || { label: l.name };
+      const tags = [wa.unitTag, l.dozen && "(precio docena)"].filter(Boolean).join(" ");
+      return [
+        `- ${l.n} x ${wa.label}`,
+        `  ${money(l.unit)} c/u${tags ? ` ${tags}` : ""} = ${money(l.total)}`,
+        "",
+      ];
+    }),
+    `Unidades: ${units}`,
+    `Total productos: ${money(total)}`,
+    "",
+    "Valor adicional: El domicilio, el cual se confirmará una vez se despache el pedido.",
+    "",
+    `Salsas: ${sauceText}`,
+    "",
     `Fecha de entrega: ${form.date.split("-").reverse().join("/")}`,
-    `Nombre: ${form.name.trim()}`,
-    `Barrio y dirección: ${form.address.trim()}`,
-    form.notes.trim() && `Notas: ${form.notes.trim()}`,
-  ].filter((x) => x !== false && x !== "").join("\n");
+    `Hora de entrega: ${formatTime(form.time)}`,
+    `Nombre y Apellido: ${cleanName}`,
+    `Dirección y Barrio: ${cleanAddress}`,
+    Boolean(cleanNotes) && `Notas: ${cleanNotes}`,
+  ].filter((x) => x !== false).join("\n");
 
   const input = (key, label, props = {}) => (
     <label className="block text-sm font-semibold">
       {label}
-      <input {...props} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={field} />
+      <input
+        {...props}
+        value={form[key]}
+        onChange={(e) => {
+          const max = LIMITS[key];
+          const val = stripControl(e.target.value);
+          setForm({ ...form, [key]: max ? val.slice(0, max) : val });
+        }}
+        className={field}
+      />
     </label>
   );
 
@@ -317,7 +396,7 @@ export default function App() {
       <section aria-labelledby="pagos" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 md:py-32">
         <Reveal className="text-center">
           <h2 id="pagos" className="serif text-4xl font-medium leading-none sm:text-5xl md:text-7xl">Pedidos, pagos y domicilios</h2>
-          <p className="mx-auto mt-4 max-w-md text-sm font-light leading-relaxed sm:mt-5 sm:text-base">Pida con un día de anticipación por WhatsApp al <a href={WA} target="_blank" rel="noreferrer" className="whitespace-nowrap font-semibold underline decoration-[#C68635] underline-offset-4">302 676 1510</a>.</p>
+          <p className="mx-auto mt-4 max-w-md text-sm font-light leading-relaxed sm:mt-5 sm:text-base">Pida con un día de anticipación por WhatsApp al <a href={WA} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-semibold underline decoration-[#C68635] underline-offset-4">302 676 1510</a>.</p>
         </Reveal>
         <div className="mt-10 grid gap-6 sm:mt-14 sm:gap-8 md:grid-cols-2">
           {KEYS.map((k) => (
@@ -347,7 +426,7 @@ export default function App() {
           <div className="text-center sm:text-left">
             <h2 className="serif text-4xl italic sm:text-5xl">Antojo Valluno</h2>
             <p className="mx-auto mt-3 max-w-md text-sm font-light leading-relaxed sm:mx-0 sm:mt-4 sm:text-base">¡Gracias por elegirnos y permitirnos llevar un pedacito del Valle hasta tu mesa! Antojo Valluno: tradición, sabor y mucho amor.</p>
-            <a href={WA} target="_blank" rel="noreferrer" className={`mt-5 inline-block bg-[#B34F37] px-6 py-3 text-sm font-semibold sm:mt-6 sm:px-7 sm:text-base ${focus}`}>WhatsApp 302 676 1510</a>
+            <a href={WA} target="_blank" rel="noopener noreferrer" className={`mt-5 inline-block bg-[#B34F37] px-6 py-3 text-sm font-semibold sm:mt-6 sm:px-7 sm:text-base ${focus}`}>WhatsApp 302 676 1510</a>
           </div>
           <img src={footerArt} alt="Antojo Valluno — Marranitas, papas aborrajadas y aborrajados" loading="lazy"
             className="mx-auto w-52 opacity-75 [mask-image:radial-gradient(closest-side,#000_65%,transparent_100%)] sm:w-64" />
@@ -381,22 +460,23 @@ export default function App() {
           </button>
         )}
         <div className="my-5 bg-[#F2EAE0] p-5">
-          <p className="flex justify-between"><span>Unidades</span><span>{units}</span></p>
+          <p className="flex justify-between"><span>Total unidades</span><span>{units}</span></p>
           {saved > 0 && <p className="flex justify-between text-[#466041]"><span>Ahorro</span><span>{money(saved)}</span></p>}
-          <p className="flex justify-between text-xl font-semibold"><span>Subtotal</span><span>{money(total)}</span></p>
-          <p className="mt-2 text-sm">El domicilio se cobra aparte según la zona.</p>
+          <p className="flex justify-between text-xl font-semibold"><span>Total a pagar</span><span>{money(total)}</span></p>
+          <p className="mt-2 text-sm">Domicilio: no está incluido en el total del pedido, este lo asumirá el cliente.</p>
           <p className="mt-2 text-sm">Salsas: {sauces.join(", ") || "ninguna"}</p>
         </div>
         <div className="space-y-4">
-          {input("name", "Nombre", { autoComplete: "name" })}
-          {input("date", "Fecha de entrega", { type: "date", min: tomorrow() })}
-          {input("address", "Barrio y dirección", { autoComplete: "street-address" })}
-          {input("notes", "Notas (opcional)")}
+          {input("name", "Nombre", { autoComplete: "name", maxLength: LIMITS.name })}
+          {input("date", "Fecha de entrega", { type: "date", min: tomorrow(), max: maxDate() })}
+          {input("time", "Hora de entrega", { type: "time" })}
+          {input("address", "Barrio y dirección", { autoComplete: "street-address", maxLength: LIMITS.address })}
+          {input("notes", "Notas (opcional)", { maxLength: LIMITS.notes })}
         </div>
         {missing.length ? (
           <p className="mt-5 border border-[#B34F37] p-4 text-sm">Para enviar falta: {missing.join(", ")}.</p>
         ) : (
-          <a href={`${WA}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className={`mt-5 block bg-[#466041] px-4 py-4 text-center font-semibold text-white ${focus}`}>Enviar pedido por WhatsApp</a>
+          <a href={`${WA}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className={`mt-5 block bg-[#466041] px-4 py-4 text-center font-semibold text-white ${focus}`}>Enviar pedido por WhatsApp</a>
         )}
       </aside>
     </div>
