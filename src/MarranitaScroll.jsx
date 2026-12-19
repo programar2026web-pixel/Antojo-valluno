@@ -88,7 +88,7 @@ export default function MarranitaScroll() {
             <p className="mt-3 text-xs font-light tracking-wide text-[#F9F5EE]/75 sm:mt-4 sm:text-sm">Antojo Valluno. ¡Tradición, sabor y mucho amor!</p>
           </div>
           <div ref={set("t1")} className={`${block} invisible`}>
-            <p className="serif text-3xl italic sm:text-4xl md:text-6xl">Ábrala sin afán</p>
+            <p className="serif text-3xl italic sm:text-4xl md:text-6xl">Ábrela sin afán</p>
             <p className="mx-auto mt-2 max-w-md text-xs font-light leading-relaxed text-[#F9F5EE]/80 sm:mt-3 sm:text-sm">Plátano dorado por fuera. Chicharrón crocante y jugoso por dentro, en su punto.</p>
           </div>
           <div ref={set("t2")} className={`${block} invisible`}>

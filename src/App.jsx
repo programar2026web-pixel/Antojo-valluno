@@ -7,7 +7,7 @@ import entera from "./assets/entera.webp";
 import footerArt from "./assets/footer-art.jpg";
 
 const PRODUCTS = [
-  { id: "marranita", name: "Marranitas y Marranitos", price: 5000, bulk: 4700, img: marranita, text: "Con chicharrón o con chorizo, usted elige.", variants: [{ id: "marranita", name: "Marranita tradicional", info: "Con chicharrón. ¡Pequeña en tamaño, grande en sabor!" }, { id: "marranito", name: "Marranito tradicional", info: "Con chorizo. ¡Pequeño en tamaño, grande en sabor!" }] },
+  { id: "marranita", name: "Marranitas y Marranitos", price: 5000, bulk: 4700, img: marranita, text: "Con chicharrón o con chorizo, tú eliges.", variants: [{ id: "marranita", name: "Marranita tradicional", info: "Con chicharrón. ¡Pequeña en tamaño, grande en sabor!" }, { id: "marranito", name: "Marranito tradicional", info: "Con chorizo. ¡Pequeño en tamaño, grande en sabor!" }] },
   { id: "marranota", name: "Marranotas y Marranotes", price: 8000, bulk: 7700, img: marranita, zoom: true, text: "Las grandes de la casa, con chicharrón o con chorizo.", variants: [{ id: "marranota", name: "Marranota", info: "Con chicharrón. ¡La versión más grande y poderosa!" }, { id: "marranote", name: "Marranote", info: "Con chorizo. ¡La versión más grande y poderosa!" }] },
   { id: "aborrajado", name: "Aborrajados", detail: "plátano maduro con queso", price: 5000, bulk: 4700, img: aborrajado, text: "Plátano maduro con queso, apanado y dorado." },
   { id: "papa", name: "Papa aborrajada", detail: "cubierta especial", price: 1800, bulk: 1500, img: papa, text: "Papa suave en una cubierta crocante." },
@@ -328,7 +328,7 @@ export default function App() {
           <div>
             <h2 className="serif text-5xl font-medium italic sm:text-6xl">La Vallunita</h2>
             <p className="serif mt-4 max-w-sm text-xl leading-snug text-[#B34F37] sm:mt-5 sm:text-2xl">“Una mezcla de sabor, tradición y ese secreto que hace la diferencia”.</p>
-            <p className="mt-4 text-sm font-light sm:mt-6">La salsa de la casa. Marque todas las que quiera con su pedido.</p>
+            <p className="mt-4 text-sm font-light sm:mt-6">La salsa de la casa. Marca todas las que quieras con tu pedido.</p>
           </div>
           <div>
             {SAUCES.map((x) => (
