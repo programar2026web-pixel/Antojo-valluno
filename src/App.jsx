@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import MarranitaScroll from "./MarranitaScroll";
 import marranita from "./assets/marranita.webp";
 import aborrajado from "./assets/aborrajado.webp";
-import papa from "./assets/papa.webp";
+import papa from "./assets/papa.jpg";
 import entera from "./assets/entera.webp";
 import footerArt from "./assets/footer-art.jpg";
 
 const PRODUCTS = [
-  { id: "marranita", name: "Marranitas y Marranitos", price: 5000, bulk: 4700, img: marranita, text: "Con chicharrón o con chorizo, usted elige.", variants: [{ id: "marranita", name: "Marranita clásica", info: "Con chicharrón. ¡Pequeña en tamaño, grande en sabor!" }, { id: "marranito", name: "Marranito clásico", info: "Con chorizo. ¡Pequeño en tamaño, grande en sabor!" }] },
+  { id: "marranita", name: "Marranitas y Marranitos", price: 5000, bulk: 4700, img: marranita, text: "Con chicharrón o con chorizo, usted elige.", variants: [{ id: "marranita", name: "Marranita tradicional", info: "Con chicharrón. ¡Pequeña en tamaño, grande en sabor!" }, { id: "marranito", name: "Marranito tradicional", info: "Con chorizo. ¡Pequeño en tamaño, grande en sabor!" }] },
   { id: "marranota", name: "Marranotas y Marranotes", price: 8000, bulk: 7700, img: marranita, zoom: true, text: "Las grandes de la casa, con chicharrón o con chorizo.", variants: [{ id: "marranota", name: "Marranota", info: "Con chicharrón. ¡La versión más grande y poderosa!" }, { id: "marranote", name: "Marranote", info: "Con chorizo. ¡La versión más grande y poderosa!" }] },
   { id: "aborrajado", name: "Aborrajados", detail: "plátano maduro con queso", price: 5000, bulk: 4700, img: aborrajado, text: "Plátano maduro con queso, apanado y dorado." },
   { id: "papa", name: "Papa aborrajada", detail: "cubierta especial", price: 1800, bulk: 1500, img: papa, text: "Papa suave en una cubierta crocante." },
