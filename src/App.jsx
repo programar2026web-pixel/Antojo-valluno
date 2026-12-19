@@ -274,7 +274,7 @@ export default function App() {
 
       <main id="carta" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 md:py-28">
         <h2 className="serif text-5xl font-medium sm:text-6xl md:text-8xl">La carta</h2>
-        <p className="mt-3 max-w-md text-sm font-light leading-relaxed text-[#231610]/75 sm:mt-4 sm:text-base">Hecha por encargo. Desde 12 unidades de un mismo producto, cada una sale a precio de docena.</p>
+        <p className="mt-3 max-w-md text-sm font-light leading-relaxed text-[#231610]/75 sm:mt-4 sm:text-base">Pedidos por encargo y si se te antoja vallunamente, puedes aprovechar nuestro precio especial por docena.</p>
         <div className="mt-10 border-t border-[#231610]/20 sm:mt-16">
           {PRODUCTS.map((p, i) => {
             const variants = variantsOf(p);
@@ -396,7 +396,10 @@ export default function App() {
       <section aria-labelledby="pagos" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 md:py-32">
         <Reveal className="text-center">
           <h2 id="pagos" className="serif text-4xl font-medium leading-none sm:text-5xl md:text-7xl">Pedidos, pagos y domicilios</h2>
-          <p className="mx-auto mt-4 max-w-md text-sm font-light leading-relaxed sm:mt-5 sm:text-base">Pida con un día de anticipación por WhatsApp al <a href={WA} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-semibold underline decoration-[#C68635] underline-offset-4">302 676 1510</a>.</p>
+          <p className="mx-auto mt-4 max-w-md text-sm font-light leading-relaxed sm:mt-5 sm:text-base">
+            Haz tu pedido con un día de anticipación por WhatsApp al
+            <a href={WA} target="_blank" rel="noopener noreferrer" className="mt-2 block whitespace-nowrap text-2xl font-semibold tracking-wide underline decoration-[#C68635] underline-offset-4 sm:text-3xl">302 676 1510</a>
+          </p>
         </Reveal>
         <div className="mt-10 grid gap-6 sm:mt-14 sm:gap-8 md:grid-cols-2">
           {KEYS.map((k) => (
