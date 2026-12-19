@@ -396,7 +396,7 @@ export default function App() {
       <section aria-labelledby="pagos" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 md:py-32">
         <Reveal className="text-center">
           <h2 id="pagos" className="serif text-4xl font-medium leading-none sm:text-5xl md:text-7xl">Pedidos, pagos y domicilios</h2>
-          <p className="mx-auto mt-4 max-w-md text-sm font-light leading-relaxed sm:mt-5 sm:text-base">
+          <p className="mx-auto mt-4 max-w-md text-base font-semibold leading-relaxed sm:mt-5 sm:text-lg">
             Haz tu pedido con un día de anticipación por WhatsApp al
             <a href={WA} target="_blank" rel="noopener noreferrer" className="mt-2 block whitespace-nowrap text-2xl font-semibold tracking-wide underline decoration-[#C68635] underline-offset-4 sm:text-3xl">302 676 1510</a>
           </p>
@@ -409,7 +409,6 @@ export default function App() {
                   <h3 className="serif text-4xl font-semibold sm:text-5xl">{k.bank}</h3>
                   <p className="mt-1 text-xs font-light text-[#F9F5EE]/70">Llave para su pago</p>
                   <p className="serif my-5 select-all break-all border-y border-[#F9F5EE]/15 py-4 text-3xl lining-nums text-[#e0a552] sm:my-6 sm:py-5 sm:text-4xl">{k.key}</p>
-                  <p className="mb-5 text-sm font-light sm:mb-6">A nombre de <b className="block font-medium">{k.owner}</b></p>
                   <CopyKey bank={k.bank} value={k.key} />
                 </div>
               </div>
