@@ -5,6 +5,7 @@ import aborrajado from "./assets/aborrajado.webp";
 import papa from "./assets/papa.jpg";
 import entera from "./assets/entera.webp";
 import footerArt from "./assets/footer-art.jpg";
+import avisoNavidad from "./assets/aviso-navidad.jpeg";
 
 const PRODUCTS = [
   { id: "marranita", name: "Marranitas y Marranitos", price: 5000, bulk: 4700, img: marranita, text: "Con chicharrón o con chorizo, tú eliges.", variants: [{ id: "marranita", name: "Marranita tradicional", info: "Con chicharrón. ¡Pequeña en tamaño, grande en sabor!" }, { id: "marranito", name: "Marranito tradicional", info: "Con chorizo. ¡Pequeño en tamaño, grande en sabor!" }] },
@@ -271,6 +272,43 @@ export default function App() {
   return (
     <div className="overflow-x-clip bg-[#F9F5EE] text-[#231610]">
       <MarranitaScroll />
+
+      {/* Aviso temporal de fin de año */}
+      <section aria-labelledby="aviso-navidad-titulo" className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 sm:pt-16">
+        <div className="rounded-3xl border border-[#C68635]/40 bg-[#F2EAE0] p-5 shadow-[0_24px_50px_-30px_rgba(35,22,16,.45)] sm:p-8 md:p-10">
+          <div className="grid items-center gap-8 md:grid-cols-[auto_1fr] md:gap-10">
+            <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl border border-[#C68635]/30 bg-[#FBF8F2] p-2 shadow-[0_20px_40px_-24px_rgba(35,22,16,.55)] sm:max-w-sm">
+              <img
+                src={avisoNavidad}
+                alt="Aviso de Navidad Antojo Valluno: pedidos para el 24 de diciembre hasta el 23 de diciembre a más tardar 8 p.m."
+                className="w-full rounded-xl object-contain"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="text-center md:text-left">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B34F37]">
+                Aviso de fin de año
+              </p>
+              <h2 id="aviso-navidad-titulo" className="serif mt-2 text-3xl font-medium leading-tight text-[#231610] sm:text-4xl md:text-5xl">
+                Horarios y pedidos de Navidad
+              </h2>
+
+              <ul className="mt-6 space-y-4 text-left text-sm leading-relaxed text-[#231610]/90 sm:text-base">
+                <li className="rounded-2xl border border-[#B34F37]/30 bg-[#FBF8F2] p-4 shadow-sm">
+                  <strong className="font-semibold text-[#B34F37]">Pedidos para el 24 de diciembre:</strong> se reciben hasta el <strong className="font-semibold text-[#231610]">23 de diciembre a más tardar a las 8:00 p.m.</strong>
+                </li>
+                <li className="border-l-2 border-[#C68635] pl-4">
+                  <strong className="font-semibold text-[#231610]">Atención habitual:</strong> trabajamos de <strong className="font-semibold text-[#231610]">domingo a domingo</strong> para que no te quedes sin tu antojo.
+                </li>
+                <li className="border-l-2 border-[#466041] pl-4">
+                  <strong className="font-semibold text-[#231610]">Vacaciones de fin de año:</strong> estaremos en pausa del <strong className="font-semibold text-[#231610]">30 de diciembre al 3 de enero</strong>. Retomamos atención normal el 4 de enero.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <main id="carta" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 md:py-28">
         <h2 className="serif text-5xl font-medium sm:text-6xl md:text-8xl">La carta</h2>
